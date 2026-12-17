@@ -75,6 +75,7 @@ def infotodict(seqinfo):
     info =  {
                     t1w:[],
                     neuromelanin:[],
+                    neuromelanin_16:[],
                     t2w:[],
                     flair:[],
                     angio_tof:[],
