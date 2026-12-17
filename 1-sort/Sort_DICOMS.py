@@ -108,7 +108,8 @@ tag2directory = {
     'epse2d1_86': 'pCASL',
     '*epfid2d1_64': 'PASL',
     '*fl3d1r_t70': 'TOF',
-    '*swi3d1r': 'SWI'
+    '*swi3d1r': 'SWI',
+    '*tse2d1_4': 'NM-TSE'
 }
 
 # Combine the DICOM path and the timepoint
@@ -203,6 +204,9 @@ for nSUB in list_subjects_to_do:
         # Redefine unsorted DICOM list and sort
         all_files_list = [f for f in Path(subject_folder).glob('*') if f.is_file()]
         all_files_list.sort(key=os.path.getmtime)
+
+    if len(os.listdir(others_folder)) == 0:
+        os.rmdir(others_folder)
 
     # Info: Check if all files were sorted
     sorted_files = initial_files - sum([

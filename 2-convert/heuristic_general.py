@@ -42,6 +42,8 @@ def infotodict(seqinfo):
     # specification filenames: https://bids-standard.github.io/bids-starter-kit/folders_and_files/files.html
     
     t1w=create_key('sub-{subject}'+session_dir+'/anat/sub-{subject}'+session_str+'_run-{item:02d}_T1w')
+    neuromelanin=create_key('sub-{subject}'+session_dir+'/anat/sub-{subject}'+session_str+'_acq-neuromelanin_run-{item:02d}_T1w')
+    neuromelanin_16=create_key('sub-{subject}'+session_dir+'/anat/sub-{subject}'+session_str+'_acq-neuromelanin16slices_run-{item:02d}_T1w')
     t2w=create_key('sub-{subject}'+session_dir+'/anat/sub-{subject}'+session_str+'_run-{item:02d}_T2w')
     flair=create_key('sub-{subject}'+session_dir+'/anat/sub-{subject}'+session_str+'_run-{item:02d}_FLAIR')
     angio_tof=create_key('sub-{subject}'+session_dir+'/anat/sub-{subject}'+session_str+'_run-{item:02d}_angio')
@@ -72,6 +74,7 @@ def infotodict(seqinfo):
     # dictionary: list of DICOMs for each BIDS file
     info =  {
                     t1w:[],
+                    neuromelanin:[],
                     t2w:[],
                     flair:[],
                     angio_tof:[],
@@ -103,7 +106,12 @@ def infotodict(seqinfo):
             
             #anat
             if s.protocol_name=='T1w_MPR':
-                info[t1w].append(s.series_id)   
+                info[t1w].append(s.series_id)
+            if s.protocol_name=="NM-TSE":
+                if s.dim3==16:
+                    info[neuromelanin_16].append(s.series_id)
+                else:
+                    info[neuromelanin].append(s.series_id)
             if s.protocol_name=='T2w_SPC':
                 info[t2w].append(s.series_id) 
             if s.protocol_name=='t2_tse_dark-fluid_tra_3mm':
@@ -152,17 +160,32 @@ def infotodict(seqinfo):
                     info[dwi_sefm_pa].append(s.series_id)
                 elif s.series_description=='cmrr_mbep2d_diff_99 P-A':
                     info[dwi_dir_pa].append(s.series_id)
+            elif s.protocol_name=='cmrr_mbep2d_diff_b0 P-A':    #XA60-NM
+                if s.series_description=='cmrr_mbep2d_diff_b0 P-A_SBRef':
+                    info[dwi_sefm_pa].append(s.series_id)
+                elif s.series_description=='cmrr_mbep2d_diff_b0 P-A':
+                    info[dwi_dir_pa].append(s.series_id)
             
             #swi
             if s.sequence_name=='*swi3d1r':
-                if s.image_type[2]=='P':
-                    info[swi_phase].append(s.series_id)  
-                elif s.image_type[2]=='MNIP':
-                    info[swi_mip].append(s.series_id)
-                elif s.image_type[3]=='SWI':
-                    info[swi_comb].append(s.series_id)
-                else:
-                    info[swi_mag].append(s.series_id)
+                if s.series_description == 't2_fl3d_tra_p2_swi':
+                    if s.image_type[2]=='P':
+                        info[swi_phase].append(s.series_id)  
+                    elif s.image_type[2]=='MNIP':
+                        info[swi_mip].append(s.series_id)
+                    elif s.image_type[3]=='SWI':
+                        info[swi_comb].append(s.series_id)
+                    else:
+                        info[swi_mag].append(s.series_id)
+                elif s.series_description.startswith('t2_fl3d_tra_p2_swi_'):    #XA60-NM
+                    if s.series_description.endswith('Mag'):
+                        info[swi_mag].append(s.series_id)
+                    if s.series_description.endswith('Pha'):
+                        info[swi_phase].append(s.series_id)
+                    if s.series_description.endswith('SWI'):
+                        info[swi_comb].append(s.series_id)
+                    if s.series_description.endswith('mIP'):
+                        info[swi_mip].append(s.series_id)
 
             #mbpCASL
             if s.sequence_name=='epse2d1_86':
